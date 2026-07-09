@@ -1,0 +1,165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Booking.com | Official site | The best hotels, flights, car rentals & accommodations{% endblock %}</title>
+    <!-- Use standard sans-serif system fonts mimicking Booking.com -->
+    <style>
+        :root {
+            --bkg-blue: #003b95;
+            --bkg-blue-dark: #00224f;
+            --bkg-yellow: #ffb700;
+            --bkg-yellow-hover: #f5a623;
+            --bkg-text: #1a1a1a;
+            --bkg-link: #006ce4;
+            --bkg-border: #e7e7e7;
+            --bkg-bg: #f5f5f5;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'BlinkMacSystemFont', '-apple-system', 'Segoe UI', 'Roboto', Helvetica, Arial, sans-serif;
+            background-color: var(--bkg-bg);
+            color: var(--bkg-text);
+        }
+
+        /* Top Header */
+        .b2c-header {
+            background-color: var(--bkg-blue);
+            color: white;
+            padding: 1rem 0 0;
+        }
+
+        .b2c-header-container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .b2c-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .b2c-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .b2c-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .b2c-actions a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .b2c-actions a:hover {
+            opacity: 0.8;
+        }
+
+        .btn-white {
+            background: white !important;
+            color: var(--bkg-link) !important;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-white:hover {
+            background: #f0f6fd !important;
+            opacity: 1 !important;
+        }
+
+        /* Nav Bar */
+        .b2c-nav {
+            display: flex;
+            gap: 0.5rem;
+            padding-bottom: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .b2c-nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1rem;
+            border-radius: 99px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .b2c-nav-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .b2c-nav-link.active {
+            border: 1px solid white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<header class="b2c-header">
+    <div class="b2c-header-container">
+        <div class="b2c-top-bar">
+            <a href="{% url 'landing' %}" class="b2c-logo">Booking.com</a>
+            
+            <div class="b2c-actions">
+                <a href="#">INR</a>
+                <a href="#"><img src="https://flagcdn.com/w20/in.png" alt="India" style="border-radius:50%; width:20px; height:20px; object-fit:cover;"></a>
+                <a href="#"><i class="fa-regular fa-circle-question"></i></a>
+                <a href="{% url 'login' %}">List your property</a>
+                
+                {% if user.is_authenticated %}
+                    <a href="{% url 'core_dashboard' %}" class="btn-white">Dashboard</a>
+                    <a href="{% url 'logout' %}" class="btn-white">Sign out</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn-white">Register</a>
+                    <a href="{% url 'login' %}" class="btn-white">Sign in</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <nav class="b2c-nav">
+            <a href="{% url 'landing' %}" class="b2c-nav-link active"><i class="fa-solid fa-bed"></i> Stays</a>
+            <a href="#" class="b2c-nav-link"><i class="fa-solid fa-plane"></i> Flights</a>
+            <a href="#" class="b2c-nav-link"><i class="fa-solid fa-earth-americas"></i> Flight + Hotel</a>
+            <a href="#" class="b2c-nav-link"><i class="fa-solid fa-car"></i> Car rental</a>
+            <a href="#" class="b2c-nav-link"><i class="fa-brands fa-fort-awesome"></i> Attractions</a>
+            <a href="#" class="b2c-nav-link"><i class="fa-solid fa-taxi"></i> Airport taxis</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

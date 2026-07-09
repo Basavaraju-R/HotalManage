@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Kitchen Board - Restaurant{% endblock %}
+
+{% block content %}
+<!-- Professional Kitchen Header Banner -->
+<div style="height: 250px; background-image: linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=1200&q=80'); background-size: cover; background-position: center; border-radius: var(--radius-lg); margin-bottom: 2rem; display: flex; flex-direction: column; justify-content: center; padding: 3rem; color: white; box-shadow: var(--shadow-md);">
+  <h1 class="page-title" style="color: white; font-size: 2.5rem; font-weight: 900; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.5);"><i class="fa-solid fa-fire-burner" style="color: #ef4444;"></i> Live KDS</h1>
+  <p style="font-size: 1.1rem; font-weight: 500; opacity: 0.9; max-width: 600px; margin-top: 0.5rem; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">Kitchen Display System. Manage incoming tickets and coordinate preparation times in real-time.</p>
+</div>
+
+<div class="grid grid-4" style="gap: 1.5rem;">
+  {% for order in orders %}
+  <!-- KDS Ticket Style Card -->
+  <div class="card ticket-{{ order.status|lower }}" style="
+    padding: 0; overflow: hidden; display: flex; flex-direction: column;
+    background: #fffdf8;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  ">
+    
+    <!-- Ticket Header -->
+    <div style="padding: 1rem 1.5rem; border-bottom: 2px dashed #d1d5db;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.25rem;">
+        <h3 style="font-size: 1.5rem; font-weight: 900; margin: 0; font-family: monospace; color: var(--text-primary);">#{{ order.id }}</h3>
+        <span style="font-weight: 800; color: var(--primary); font-size: 1.1rem;">
+          {% if order.table %}{{ order.table.name }}{% else %}TAKEAWAY{% endif %}
+        </span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">
+        <span>{{ order.created_at|time:"h:i A" }}</span>
+        <span><i class="fa-regular fa-clock"></i> Wait: {% widthratio forloop.counter 1 5 %}m</span>
+      </div>
+    </div>
+
+    <!-- Ticket Items -->
+    <div style="padding: 1.5rem; flex: 1; font-family: 'Courier New', Courier, monospace;">
+      <ul style="list-style: none; padding: 0; margin: 0;">
+        {% for item in order.items.all %}
+        <li style="display: flex; flex-direction: column; margin-bottom: 1rem; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.5rem;">
+          <div style="display: flex; gap: 0.75rem;">
+            <span style="font-weight: 900; font-size: 1.2rem; color: var(--text-primary);">{{ item.quantity }}x</span>
+            <span style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);">{{ item.menu_item.name|upper }}</span>
+          </div>
+          {% if item.notes %}
+          <div style="color: #ef4444; font-size: 0.9rem; font-weight: 800; padding-left: 2rem; margin-top: 0.25rem;">
+            *** {{ item.notes|upper }} ***
+          </div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Ticket Action -->
+    <div style="padding: 1rem; background: var(--bg-card); border-top: 1px solid var(--border);">
+      <form method="POST" action="{% url 'kitchen_board' %}">
+        {% csrf_token %}
+        <input type="hidden" name="order_id" value="{{ order.id }}">
+        <div style="display: flex; gap: 0.5rem;">
+          <select name="status" class="form-control" style="flex: 1; font-weight: 700; border: 2px solid var(--border-subtle); background: white;" onchange="this.form.submit()">
+            <option value="PENDING" {% if order.status == 'PENDING' %}selected{% endif %}>🟥 PENDING</option>
+            <option value="PREPARING" {% if order.status == 'PREPARING' %}selected{% endif %}>🟨 PREPARING</option>
+            <option value="READY" {% if order.status == 'READY' %}selected{% endif %}>🟩 READY</option>
+          </select>
+          <noscript><button type="submit">Go</button></noscript>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div style="grid-column: 1 / -1; text-align: center; padding: 6rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 2px dashed var(--border);">
+    <i class="fa-solid fa-fire-burner" style="font-size: 4rem; color: var(--border); margin-bottom: 1rem;"></i>
+    <h3 style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--text-secondary);">Kitchen is clear!</h3>
+    <p class="text-muted" style="font-size: 1.1rem;">All tickets have been fulfilled. Great job, Chef!</p>
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+  // Auto-refresh the kitchen board every 30 seconds
+  setTimeout(function() {
+      window.location.reload();
+  }, 30000);
+</script>
+<style>
+  .ticket-pending { border-top: 8px solid #ef4444 !important; }
+  .ticket-preparing { border-top: 8px solid #f59e0b !important; }
+  .ticket-ready { border-top: 8px solid #10b981 !important; }
+</style>
+{% endblock %}

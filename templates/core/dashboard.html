@@ -1,0 +1,504 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Executive Dashboard{% endblock %}
+{% block page_header %}Executive Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Premium Dashboard Styles */
+  :root {
+    --dash-primary: #4f46e5;
+    --dash-secondary: #ec4899;
+    --dash-success: #10b981;
+    --dash-warning: #f59e0b;
+    --dash-danger: #ef4444;
+    --dash-surface: rgba(255, 255, 255, 0.85);
+    --dash-glass-border: rgba(255, 255, 255, 0.3);
+    --dash-text: #1f2937;
+    --dash-text-light: #6b7280;
+  }
+  
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --dash-surface: rgba(31, 41, 55, 0.75);
+      --dash-glass-border: rgba(255, 255, 255, 0.1);
+      --dash-text: #f3f4f6;
+      --dash-text-light: #9ca3af;
+    }
+  }
+
+  .dashboard-header {
+    background: linear-gradient(135deg, var(--dash-primary), #3b82f6);
+    border-radius: 1.2rem;
+    padding: 2.5rem 2rem;
+    color: white;
+    box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5);
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dashboard-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><path d="M10 10l80 80m0-80L10 90" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>') repeat;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .stat-card-glass {
+    background: var(--dash-surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--dash-glass-border);
+    border-radius: 1.2rem;
+    padding: 1.5rem;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-decoration: none !important;
+    color: var(--dash-text) !important;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card-glass:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 25px 30px -5px rgba(0, 0, 0, 0.1), 0 15px 15px -5px rgba(0, 0, 0, 0.04);
+    z-index: 10;
+  }
+
+  .stat-card-glass::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+  
+  .stat-card-glass:hover::before {
+    width: 100%;
+    opacity: 0.05;
+  }
+
+  .stat-card-glass.p-primary::before { background: var(--dash-primary); }
+  .stat-card-glass.p-success::before { background: var(--dash-success); }
+  .stat-card-glass.p-warning::before { background: var(--dash-warning); }
+  .stat-card-glass.p-danger::before { background: var(--dash-danger); }
+  .stat-card-glass.p-secondary::before { background: var(--dash-secondary); }
+
+  .stat-icon-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .stat-card-glass:hover .stat-icon-wrapper {
+    transform: scale(1.1) rotate(5deg);
+  }
+
+  .p-primary .stat-icon-wrapper { background: rgba(79, 70, 229, 0.15); color: var(--dash-primary); }
+  .p-success .stat-icon-wrapper { background: rgba(16, 185, 129, 0.15); color: var(--dash-success); }
+  .p-warning .stat-icon-wrapper { background: rgba(245, 158, 11, 0.15); color: var(--dash-warning); }
+  .p-danger .stat-icon-wrapper { background: rgba(239, 68, 68, 0.15); color: var(--dash-danger); }
+  .p-secondary .stat-icon-wrapper { background: rgba(236, 72, 153, 0.15); color: var(--dash-secondary); }
+
+  .stat-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin: 0;
+    line-height: 1;
+    transition: color 0.3s;
+  }
+
+  .stat-label {
+    font-size: 0.95rem;
+    color: var(--dash-text-light);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .chart-container {
+    background: var(--dash-surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--dash-glass-border);
+    border-radius: 1.2rem;
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s;
+  }
+
+  .chart-container:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.08);
+  }
+  
+  .chart-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--dash-text);
+  }
+
+  /* Blinking live indicator */
+  .live-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: #10b981;
+    border-radius: 50%;
+    margin-right: 8px;
+    box-shadow: 0 0 10px #10b981;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink { 0% {opacity:1; transform:scale(1);} 50% {opacity:0.4; transform:scale(0.8);} 100% {opacity:1; transform:scale(1);} }
+
+  .pulse-text {
+    animation: pulseColor 2s infinite;
+  }
+  @keyframes pulseColor {
+    0% { color: var(--dash-text); }
+    50% { color: var(--dash-primary); }
+    100% { color: var(--dash-text); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header flex justify-between items-center">
+  <div style="position: relative; z-index: 1;">
+    <h1 style="font-size: 2.2rem; font-weight: 800; margin: 0 0 0.8rem 0;">Welcome back, {{ user.get_full_name|default:user.username }} <i class="fa-solid fa-hand-sparkles" style="color:#fbbf24; animation: wave 2s infinite;"></i></h1>
+    <p style="margin: 0; opacity: 0.95; font-size: 1.15rem; font-weight:500;"><span class="live-indicator"></span>Live Property Overview &bull; <span id="real-time-clock" style="font-weight:700;"></span></p>
+  </div>
+  <div class="flex gap-md" style="position: relative; z-index: 1;">
+    <a href="{% url 'update_settings' %}" class="btn" style="background: rgba(255,255,255,0.25); color: white; border: none; backdrop-filter: blur(5px);">
+      <i class="fa-solid fa-gear"></i> Settings
+    </a>
+    <a href="{% url 'room_list' %}" class="btn" style="background: white; color: var(--dash-primary); font-weight: 800; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+      <i class="fa-solid fa-plus"></i> New Booking
+    </a>
+  </div>
+</div>
+
+<!-- KPI STAT CARDS -->
+<div class="grid grid-4 mb-xl">
+  <a href="{% url 'room_list' %}" class="stat-card-glass p-primary">
+    <div class="flex justify-between items-start">
+      <div class="stat-icon-wrapper"><i class="fa-solid fa-bed"></i></div>
+      <div class="stat-change up" style="color:var(--dash-primary); font-weight:bold; font-size:0.9rem; background:rgba(79,70,229,0.1); padding:4px 8px; border-radius:12px;"><i class="fa-solid fa-arrow-trend-up"></i> +2%</div>
+    </div>
+    <div class="stat-value pulse-text" id="val-active-bookings">{{ metrics.hotel.active_bookings }}</div>
+    <div class="stat-label">Active Check-Ins</div>
+  </a>
+  <a href="{% url 'room_list' %}" class="stat-card-glass p-success">
+    <div class="flex justify-between items-start">
+      <div class="stat-icon-wrapper"><i class="fa-solid fa-door-open"></i></div>
+      <div class="stat-change" style="color:var(--dash-success); font-weight:bold; font-size:0.9rem; background:rgba(16,185,129,0.1); padding:4px 8px; border-radius:12px;"><i class="fa-solid fa-check-circle"></i> Ready</div>
+    </div>
+    <div class="stat-value" id="val-available-rooms">{{ metrics.hotel.available_rooms }}</div>
+    <div class="stat-label">Available Rooms</div>
+  </a>
+  <a href="{% url 'active_orders' %}" class="stat-card-glass p-warning">
+    <div class="flex justify-between items-start">
+      <div class="stat-icon-wrapper"><i class="fa-solid fa-receipt"></i></div>
+      <div class="stat-change" style="color:var(--dash-warning); font-weight:bold; font-size:0.9rem; background:rgba(245,158,11,0.1); padding:4px 8px; border-radius:12px;"><i class="fa-solid fa-fire-burner"></i> Cooking</div>
+    </div>
+    <div class="stat-value pulse-text" id="val-pending-orders">{{ metrics.restaurant.pending_orders }}</div>
+    <div class="stat-label">Active Orders</div>
+  </a>
+  <a href="{% url 'stock_list' %}" class="stat-card-glass p-danger">
+    <div class="flex justify-between items-start">
+      <div class="stat-icon-wrapper"><i class="fa-solid fa-boxes-stacked"></i></div>
+      <div class="stat-change" style="color:var(--dash-danger); font-weight:bold; font-size:0.9rem; background:rgba(239,68,68,0.1); padding:4px 8px; border-radius:12px;"><i class="fa-solid fa-triangle-exclamation"></i> Alert</div>
+    </div>
+    <div class="stat-value" id="val-low-stock">{{ metrics.inventory.low_stock_count }}</div>
+    <div class="stat-label">Low Stock Alerts</div>
+  </a>
+</div>
+
+<!-- CHARTS ROW 1 -->
+<div class="grid grid-2 mb-xl">
+  <!-- HOTEL OCCUPANCY CHART -->
+  <div class="chart-container">
+    <div class="chart-title">
+      <div class="stat-icon-wrapper" style="width:36px;height:36px;font-size:1.1rem;background:rgba(79,70,229,0.1);color:var(--dash-primary);margin:0;"><i class="fa-solid fa-building"></i></div>
+      Hotel Occupancy Trend
+    </div>
+    <div style="position: relative; height:280px; width:100%;">
+      <canvas id="occupancyChart"></canvas>
+    </div>
+  </div>
+
+  <!-- RESTAURANT TRAFFIC CHART -->
+  <div class="chart-container">
+    <div class="chart-title flex justify-between items-center" style="margin-bottom: 1.2rem;">
+      <div class="flex items-center gap-sm">
+        <div class="stat-icon-wrapper" style="width:36px;height:36px;font-size:1.1rem;background:rgba(245,158,11,0.1);color:var(--dash-warning);margin:0;"><i class="fa-solid fa-utensils"></i></div>
+        <span>Restaurant Orders (Today)</span>
+      </div>
+      <a href="{% url 'kitchen_board' %}" class="btn btn-ghost btn-sm text-sm font-bold"><i class="fa-solid fa-fire-burner"></i> Kitchen</a>
+    </div>
+    <div style="position: relative; height:280px; width:100%;">
+      <canvas id="restaurantChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS ROW 2 & QUICK ACTIONS -->
+<div class="grid grid-3 mb-xl">
+  
+  <!-- AI SENTIMENT -->
+  <div class="chart-container">
+    <div class="chart-title">
+      <div class="stat-icon-wrapper" style="width:36px;height:36px;font-size:1.1rem;background:rgba(236,72,153,0.1);color:var(--dash-secondary);margin:0;"><i class="fa-solid fa-brain"></i></div>
+      AI Sentiment Analysis
+    </div>
+    <div style="position: relative; height:200px; width:100%;">
+      <canvas id="sentimentChart"></canvas>
+    </div>
+    <div class="text-center mt-md">
+      <div style="font-size:2.2rem;font-weight:900;background:linear-gradient(90deg, var(--dash-success), #34d399); -webkit-background-clip: text; color: transparent;">
+        <span id="val-sentiment">{{ metrics.feedback.positive_percentage|floatformat:0 }}</span>%
+      </div>
+      <div class="text-sm font-bold text-muted text-uppercase" style="letter-spacing:1px;">Positive Score</div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="chart-container" style="grid-column: span 2;">
+    <div class="chart-title">
+      <div class="stat-icon-wrapper" style="width:36px;height:36px;font-size:1.1rem;background:rgba(16,185,129,0.1);color:var(--dash-success);margin:0;"><i class="fa-solid fa-bolt"></i></div>
+      Quick Actions
+    </div>
+    <div class="grid grid-3" style="gap:1.2rem;">
+      <a href="{% url 'room_list' %}" class="stat-card-glass p-primary" style="padding: 1.2rem; align-items:center; border-radius: 1rem;">
+        <i class="fa-solid fa-bed" style="font-size: 1.8rem; color:var(--dash-primary); margin-bottom: 0.8rem;"></i>
+        <span class="font-bold">Manage Rooms</span>
+      </a>
+      <a href="{% url 'create_order' %}" class="stat-card-glass p-warning" style="padding: 1.2rem; align-items:center; border-radius: 1rem;">
+        <i class="fa-solid fa-plus-circle" style="font-size: 1.8rem; color:var(--dash-warning); margin-bottom: 0.8rem;"></i>
+        <span class="font-bold">Place Order</span>
+      </a>
+      <a href="{% url 'kitchen_board' %}" class="stat-card-glass p-danger" style="padding: 1.2rem; align-items:center; border-radius: 1rem;">
+        <i class="fa-solid fa-fire-burner" style="font-size: 1.8rem; color:var(--dash-danger); margin-bottom: 0.8rem;"></i>
+        <span class="font-bold">Kitchen Board</span>
+      </a>
+      <a href="{% url 'stock_list' %}" class="stat-card-glass p-success" style="padding: 1.2rem; align-items:center; border-radius: 1rem;">
+        <i class="fa-solid fa-boxes-stacked" style="font-size: 1.8rem; color:var(--dash-success); margin-bottom: 0.8rem;"></i>
+        <span class="font-bold">View Stock</span>
+      </a>
+      <a href="{% url 'housekeeping_list' %}" class="stat-card-glass p-primary" style="padding: 1.2rem; align-items:center; border-radius: 1rem;">
+        <i class="fa-solid fa-broom" style="font-size: 1.8rem; color:var(--dash-primary); margin-bottom: 0.8rem;"></i>
+        <span class="font-bold">Housekeeping</span>
+      </a>
+      <a href="{% url 'ai_dashboard' %}" class="stat-card-glass p-secondary" style="padding: 1.2rem; align-items:center; border-radius: 1rem;">
+        <i class="fa-solid fa-chart-line" style="font-size: 1.8rem; color:var(--dash-secondary); margin-bottom: 0.8rem;"></i>
+        <span class="font-bold">AI Insights</span>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include Chart.js via CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Real-time clock update
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('real-time-clock').textContent = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Chart Configuration
+  Chart.defaults.font.family = "'Inter', 'Roboto', sans-serif";
+  Chart.defaults.color = '#6b7280';
+  Chart.defaults.scale.grid.color = 'rgba(107, 114, 128, 0.1)';
+  Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(17, 24, 39, 0.9)';
+  Chart.defaults.plugins.tooltip.padding = 12;
+  Chart.defaults.plugins.tooltip.cornerRadius = 8;
+  Chart.defaults.plugins.tooltip.titleFont = { size: 14, weight: 'bold' };
+  Chart.defaults.plugins.tooltip.bodyFont = { size: 13 };
+
+  const primaryColor = '#4f46e5';
+  const successColor = '#10b981';
+  const warningColor = '#f59e0b';
+
+  // 1. Occupancy Trend Chart (Line)
+  const ctxOcc = document.getElementById('occupancyChart').getContext('2d');
+  
+  // Create gradient for occupancy chart
+  const gradientOcc = ctxOcc.createLinearGradient(0, 0, 0, 400);
+  gradientOcc.addColorStop(0, 'rgba(79, 70, 229, 0.6)');
+  gradientOcc.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+
+  const occupancyChart = new Chart(ctxOcc, {
+    type: 'line',
+    data: {
+      labels: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', 'Now'],
+      datasets: [{
+        label: 'Occupied Rooms',
+        data: [12, 19, 15, 22, 28, 25, {{ metrics.hotel.active_bookings|default:"20" }}],
+        borderColor: primaryColor,
+        backgroundColor: gradientOcc,
+        borderWidth: 4,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: primaryColor,
+        pointBorderWidth: 3,
+        pointRadius: 6,
+        pointHoverRadius: 8,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { 
+          beginAtZero: true,
+          grid: { borderDash: [5, 5] }
+        },
+        x: {
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  // 2. Restaurant Orders Chart (Bar)
+  const ctxRest = document.getElementById('restaurantChart').getContext('2d');
+  
+  // Create gradient for bar chart
+  const gradientRest = ctxRest.createLinearGradient(0, 0, 0, 400);
+  gradientRest.addColorStop(0, 'rgba(245, 158, 11, 0.9)');
+  gradientRest.addColorStop(1, 'rgba(245, 158, 11, 0.4)');
+
+  const restaurantChart = new Chart(ctxRest, {
+    type: 'bar',
+    data: {
+      labels: ['Breakfast', 'Lunch', 'Snacks', 'Dinner (Now)'],
+      datasets: [{
+        label: 'Orders',
+        data: [45, 82, 30, {{ metrics.restaurant.pending_orders|add:"10"|default:"25" }}],
+        backgroundColor: gradientRest,
+        borderRadius: 8,
+        borderWidth: 0,
+        hoverBackgroundColor: warningColor
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { 
+          beginAtZero: true,
+          grid: { borderDash: [5, 5] }
+        },
+        x: {
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  // 3. Sentiment Chart (Doughnut)
+  const positive = {{ metrics.feedback.positive_percentage|floatformat:0|default:"85" }};
+  const negative = 100 - positive;
+  const ctxSent = document.getElementById('sentimentChart').getContext('2d');
+  const sentimentChart = new Chart(ctxSent, {
+    type: 'doughnut',
+    data: {
+      labels: ['Positive', 'Needs Improvement'],
+      datasets: [{
+        data: [positive, negative],
+        backgroundColor: [successColor, 'rgba(239, 68, 68, 0.2)'],
+        borderWidth: 0,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '78%',
+      plugins: {
+        legend: { 
+          position: 'bottom',
+          labels: { usePointStyle: true, padding: 20 }
+        }
+      }
+    }
+  });
+
+  // Simulate Real-time Updates (Mocking socket updates)
+  setInterval(() => {
+    // Occupancy Updates
+    const activeBookingsEl = document.getElementById('val-active-bookings');
+    let currentBookings = parseInt(activeBookingsEl.innerText) || 0;
+    
+    if(Math.random() > 0.6) {
+      const change = Math.random() > 0.5 ? 1 : -1;
+      const newVal = Math.max(0, currentBookings + change);
+      
+      activeBookingsEl.innerText = newVal;
+      
+      // Flash effect
+      activeBookingsEl.style.color = primaryColor;
+      setTimeout(() => { activeBookingsEl.style.color = ''; }, 500);
+      
+      const dataArr = occupancyChart.data.datasets[0].data;
+      dataArr[dataArr.length - 1] = newVal;
+      occupancyChart.update();
+    }
+
+    // Orders Updates
+    const pendingOrdersEl = document.getElementById('val-pending-orders');
+    let currentOrders = parseInt(pendingOrdersEl.innerText) || 0;
+    if(Math.random() > 0.5) {
+      const change = Math.random() > 0.4 ? 1 : -1;
+      const newVal = Math.max(0, currentOrders + change);
+      
+      pendingOrdersEl.innerText = newVal;
+      
+      // Flash effect
+      pendingOrdersEl.style.color = warningColor;
+      setTimeout(() => { pendingOrdersEl.style.color = ''; }, 500);
+
+      const restData = restaurantChart.data.datasets[0].data;
+      restData[restData.length - 1] = newVal + 10;
+      restaurantChart.update();
+    }
+  }, 4000);
+</script>
+{% endblock %}

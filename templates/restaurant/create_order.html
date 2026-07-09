@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block title %}Create Order - POS{% endblock %}
+{% block page_header %}New Order{% endblock %}
+{% block content %}
+<div class="page-header" style="margin-bottom: 2rem;">
+  <div>
+    <h1 class="page-title" style="font-size: 2rem; font-weight: 800;">Point of Sale</h1>
+    <p class="text-muted" style="font-size: 1.1rem;">Quickly ring up orders for dine-in or takeaway.</p>
+  </div>
+  <a href="{% url 'active_orders' %}" class="btn btn-secondary"><i class="fa-solid fa-list"></i> Active Orders</a>
+</div>
+
+<form method="post" id="order-form">
+  {% csrf_token %}
+  <div class="grid grid-2" style="gap:2rem; align-items:start; grid-template-columns: 2fr 1fr;">
+    
+    <!-- LEFT: Menu Grid -->
+    <div>
+      <div class="card" style="margin-bottom: 1.5rem; border: none; box-shadow: var(--shadow-sm); padding: 1.5rem;">
+        <label style="font-weight: 800; color: var(--text-primary); font-size: 1.1rem; display: block; margin-bottom: 0.75rem;">📍 Select Table / Assignment</label>
+        <select name="table_id" class="form-control" style="font-size: 1.1rem; padding: 0.75rem; border-radius: 8px; border: 2px solid var(--border-subtle); background: var(--bg-card);">
+          <option value="" style="font-weight: bold;">🛍️ Takeaway / Walk-in</option>
+          {% for table in tables %}
+          <option value="{{ table.id }}">🍽️ Table {{ table.table_number }} ({{ table.capacity }} seats)</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="card" style="border: none; box-shadow: var(--shadow-sm); padding: 1.5rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--text-primary);">🍔 Select Menu Items</h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
+          {% for item in menu_items %}
+          {% cycle 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150&q=80' 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=150&q=80' 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=150&q=80' 'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=150&q=80' 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=150&q=80' 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=150&q=80' as thumb_img silent %}
+          
+          <label class="pos-item-card" style="display: flex; align-items: center; p-padding: 0.75rem; border: 2px solid var(--border-subtle); border-radius: 12px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; background: white;">
+            <input type="checkbox" name="menu_items" value="{{ item.id }}" class="item-check" style="position: absolute; opacity: 0; width: 0; height: 0;">
+            
+            <img src="{{ thumb_img }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; margin: 0.5rem;">
+            
+            <div style="flex: 1; padding: 0.5rem 0.5rem 0.5rem 0; display: flex; flex-direction: column; justify-content: center;">
+              <div class="font-bold text-sm" style="color: var(--text-primary); line-height: 1.2; margin-bottom: 0.25rem;">{{ item.name }}</div>
+              <div style="color: var(--primary); font-weight: 800;">${{ item.price }}</div>
+            </div>
+
+            <!-- Controls (shown when checked) -->
+            <div class="item-controls" style="display: none; flex-direction: column; gap: 0.5rem; padding: 0.5rem; background: #f8fafc; border-left: 1px solid var(--border-subtle); align-self: stretch; justify-content: center;">
+              <input type="number" name="quantities" value="1" min="1" max="50" class="form-control item-qty" style="width: 60px; padding: 0.2rem; text-align: center; font-weight: bold;" data-price="{{ item.price }}" onclick="event.preventDefault();">
+              <input type="text" name="notes" placeholder="Notes..." class="form-control item-notes" style="font-size: 0.75rem; padding: 0.2rem;" onclick="event.preventDefault();">
+            </div>
+            
+            <!-- Visual indicator of selection -->
+            <div class="selection-indicator" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 3px solid var(--primary); border-radius: 12px; opacity: 0; pointer-events: none;"></div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Order Summary -->
+    <div class="card" style="position: sticky; top: 80px; border: none; box-shadow: var(--shadow-lg); padding: 0;">
+      <div style="background: var(--text-primary); color: white; padding: 1.5rem; border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; display: flex; justify-content: space-between;">
+          <span>Current Ticket</span>
+          <i class="fa-solid fa-receipt text-muted"></i>
+        </h3>
+      </div>
+      
+      <div style="padding: 1.5rem;">
+        <div id="order-summary" style="min-height: 200px; margin-bottom: 1.5rem; max-height: 400px; overflow-y: auto;">
+          <div class="empty-state" style="padding: 3rem 0;">
+            <div class="empty-icon" style="font-size: 3rem; color: var(--border);">🛒</div>
+            <div class="empty-desc" style="color: var(--text-muted); font-size: 0.95rem;">Select items on the left to add to ticket.</div>
+          </div>
+        </div>
+        
+        <div style="border-top: 2px dashed var(--border-subtle); padding-top: 1.5rem; margin-bottom: 1.5rem;">
+          <div class="flex justify-between text-muted" style="margin-bottom: 0.5rem; font-size: 0.95rem;">
+            <span>Subtotal</span>
+            <span id="order-subtotal">$0.00</span>
+          </div>
+          <div class="flex justify-between text-muted" style="margin-bottom: 0.5rem; font-size: 0.95rem;">
+            <span>Taxes & Fees (Est.)</span>
+            <span>Included</span>
+          </div>
+          <div class="flex justify-between mt-md" style="font-size: 1.5rem; font-weight: 900; color: var(--text-primary); align-items: baseline;">
+            <span>Total</span>
+            <span id="order-total" style="color: var(--primary);">${{ 0.00 }}</span>
+          </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary w-full btn-lg" style="padding: 1.25rem; font-size: 1.1rem; box-shadow: 0 10px 15px -3px rgba(237,28,36,0.3);">
+          <i class="fa-solid fa-print"></i> Fire to Kitchen
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<style>
+  /* POS Specific Styles */
+  .pos-item-card:hover {
+    border-color: var(--primary-light);
+    background: #fdf2f2;
+  }
+  .pos-item-card input.item-check:checked ~ .selection-indicator {
+    opacity: 1;
+  }
+  .pos-item-card input.item-check:checked ~ .item-controls {
+    display: flex !important;
+  }
+  .pos-item-card input.item-check:checked {
+    /* Style the label container when checked by using the indicator */
+  }
+  
+  /* Custom scrollbar for receipt */
+  #order-summary::-webkit-scrollbar {
+    width: 6px;
+  }
+  #order-summary::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  #order-summary::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+  }
+</style>
+
+<script>
+function updateSummary() {
+  const checks = document.querySelectorAll('.item-check:checked');
+  let total = 0;
+  let html = '';
+  
+  checks.forEach(function(ch) {
+    const row = ch.closest('.pos-item-card');
+    const qtyInput = row.querySelector('.item-qty');
+    const noteInput = row.querySelector('.item-notes');
+    
+    // Stop propagation on inputs so clicking them doesn't uncheck the card
+    qtyInput.onclick = function(e) { e.stopPropagation(); };
+    noteInput.onclick = function(e) { e.stopPropagation(); };
+    
+    const qty = parseInt(qtyInput.value) || 1;
+    const price = parseFloat(qtyInput.dataset.price) || 0;
+    const name = row.querySelector('.font-bold').textContent;
+    const notes = noteInput.value ? `<div style="font-size: 0.75rem; color: #ef4444; font-style: italic;">* ${noteInput.value}</div>` : '';
+    
+    const subtotal = qty * price;
+    total += subtotal;
+    
+    html += `
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-subtle);">
+        <div style="flex: 1; padding-right: 1rem;">
+          <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">${name}</div>
+          <div style="color: var(--text-secondary); font-size: 0.85rem;">$${price.toFixed(2)} x ${qty}</div>
+          ${notes}
+        </div>
+        <div style="font-weight: 800; color: var(--text-primary); font-size: 1rem;">
+          $${subtotal.toFixed(2)}
+        </div>
+      </div>
+    `;
+  });
+  
+  if (html) {
+    document.getElementById('order-summary').innerHTML = html;
+  } else {
+    document.getElementById('order-summary').innerHTML = `
+      <div class="empty-state" style="padding: 3rem 0;">
+        <div class="empty-icon" style="font-size: 3rem; color: var(--border);">🛒</div>
+        <div class="empty-desc" style="color: var(--text-muted); font-size: 0.95rem;">Select items on the left to add to ticket.</div>
+      </div>
+    `;
+  }
+  
+  document.getElementById('order-subtotal').textContent = '$' + total.toFixed(2);
+  document.getElementById('order-total').textContent = '$' + total.toFixed(2);
+}
+
+document.querySelectorAll('.item-check').forEach(function(el) {
+  el.addEventListener('change', updateSummary);
+});
+
+// Since inputs are revealed on click, attach event listeners for input changes
+document.querySelectorAll('.item-qty, .item-notes').forEach(function(el) {
+  el.addEventListener('input', updateSummary);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends 'base_b2c.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Booking.com Landing Page Styles */
+    .b2c-hero {
+        background-color: var(--bkg-blue);
+        color: white;
+        padding: 4rem 1rem 8rem;
+        position: relative;
+    }
+
+    .b2c-hero-content {
+        max-width: 1140px;
+        margin: 0 auto;
+    }
+
+    .b2c-hero h1 {
+        font-size: 3rem;
+        font-weight: 900;
+        margin: 0 0 1rem 0;
+        line-height: 1.2;
+    }
+
+    .b2c-hero p {
+        font-size: 1.5rem;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    /* Yellow Search Bar Container */
+    .b2c-search-container {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 0 1rem;
+        position: relative;
+        margin-top: -32px;
+        z-index: 10;
+    }
+
+    .b2c-search-bar {
+        background: var(--bkg-yellow);
+        padding: 4px;
+        border-radius: 8px;
+        display: flex;
+        gap: 4px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .b2c-search-field {
+        background: white;
+        border-radius: 4px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+        cursor: pointer;
+    }
+
+    .b2c-search-field i {
+        color: var(--bkg-text);
+        font-size: 1.25rem;
+    }
+
+    .b2c-search-field input {
+        border: none;
+        outline: none;
+        font-size: 1rem;
+        font-weight: 600;
+        width: 100%;
+        color: var(--bkg-text);
+    }
+    
+    .b2c-search-field input::placeholder {
+        color: #333;
+        font-weight: normal;
+    }
+
+    .b2c-search-btn {
+        background: var(--bkg-link);
+        color: white;
+        border: none;
+        padding: 14px 32px;
+        font-size: 1.25rem;
+        font-weight: 600;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .b2c-search-btn:hover {
+        background: #0056b3;
+    }
+
+    /* Categories Section */
+    .b2c-section {
+        max-width: 1140px;
+        margin: 3rem auto;
+        padding: 0 1rem;
+    }
+
+    .b2c-section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .b2c-section-sub {
+        color: #555;
+        font-size: 1rem;
+        margin: 0 0 1.5rem 0;
+    }
+
+    .b2c-categories {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        padding-bottom: 1rem;
+        scrollbar-width: none; /* Firefox */
+    }
+    .b2c-categories::-webkit-scrollbar { display: none; } /* Chrome */
+
+    .b2c-category-card {
+        flex: 0 0 280px;
+        text-decoration: none;
+        color: var(--bkg-text);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .b2c-category-img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+    }
+
+    .b2c-category-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin: 0 0 0.2rem 0;
+    }
+
+    .b2c-category-count {
+        font-size: 0.85rem;
+        color: #555;
+        margin: 0;
+    }
+
+    @media (max-width: 768px) {
+        .b2c-search-bar {
+            flex-direction: column;
+        }
+        .b2c-hero h1 { font-size: 2rem; }
+        .b2c-hero p { font-size: 1.25rem; }
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="b2c-hero">
+    <div class="b2c-hero-content">
+        <h1>Find your next stay</h1>
+        <p>Search low prices on hotels, homes and much more...</p>
+    </div>
+</section>
+
+<!-- Yellow Search Bar -->
+<div class="b2c-search-container">
+    <form action="{% url 'ota_search' %}" method="GET" class="b2c-search-bar">
+        <div class="b2c-search-field" style="flex: 1.5;">
+            <i class="fa-solid fa-bed"></i>
+            <input type="text" name="city" placeholder="Where are you going?" required>
+        </div>
+        <div class="b2c-search-field">
+            <i class="fa-regular fa-calendar"></i>
+            <input type="text" placeholder="Check-in Date — Check-out Date" readonly>
+        </div>
+        <div class="b2c-search-field">
+            <i class="fa-regular fa-user"></i>
+            <input type="text" placeholder="2 adults · 0 children · 1 room" readonly>
+        </div>
+        <button type="submit" class="b2c-search-btn">Search</button>
+    </form>
+</div>
+
+<!-- "Apartments for every style" Section -->
+<section class="b2c-section">
+    <h2 class="b2c-section-title">Apartments for every style</h2>
+    <p class="b2c-section-sub">Find the right apartment for you</p>
+
+    <div class="b2c-categories">
+        <a href="{% url 'ota_search' %}?type=APARTMENT" class="b2c-category-card">
+            <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=400&q=80" alt="With a balcony" class="b2c-category-img">
+            <h3 class="b2c-category-title">With a balcony</h3>
+            <p class="b2c-category-count">1,865 apartments</p>
+        </a>
+        <a href="{% url 'ota_search' %}?type=VILLA" class="b2c-category-card">
+            <img src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=400&q=80" alt="With views" class="b2c-category-img">
+            <h3 class="b2c-category-title">With views</h3>
+            <p class="b2c-category-count">701 apartments</p>
+        </a>
+        <a href="{% url 'ota_search' %}?type=HOTEL" class="b2c-category-card">
+            <img src="https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=400&q=80" alt="With a hot tub" class="b2c-category-img">
+            <h3 class="b2c-category-title">With a hot tub</h3>
+            <p class="b2c-category-count">239 apartments</p>
+        </a>
+        <a href="{% url 'ota_search' %}?type=RESORT" class="b2c-category-card">
+            <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=400&q=80" alt="With a spa" class="b2c-category-img">
+            <h3 class="b2c-category-title">With a spa</h3>
+            <p class="b2c-category-count">3 apartments</p>
+        </a>
+    </div>
+</section>
+
+<!-- Offers Section -->
+<section class="b2c-section">
+    <h2 class="b2c-section-title">Offers</h2>
+    <p class="b2c-section-sub">Promotions, deals and special offers for you</p>
+    
+    <div style="background: white; border: 1px solid var(--bkg-border); border-radius: 8px; padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+        <div>
+            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.2rem;">Take your longest holiday yet</h3>
+            <p style="margin: 0 0 1rem 0; color: #555;">Browse properties offering long-term stays, many at reduced monthly rates.</p>
+            <a href="{% url 'ota_search' %}" class="b2c-search-btn" style="text-decoration:none; padding:0.6rem 1rem; font-size:1rem; display:inline-block;">Find a stay</a>
+        </div>
+        <div>
+            <img src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=200&q=80" alt="Holiday" style="border-radius: 8px; width: 150px; height: 150px; object-fit: cover;">
+        </div>
+    </div>
+</section>
+
+{% endblock %}

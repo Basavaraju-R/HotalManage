@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Book Room {{ room.room_number }}{% endblock %}
+{% block page_header %}Book Room{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">📋 Book Room {{ room.room_number }}</div>
+    <div class="page-subtitle">{{ room.category.name }} · Floor {{ room.floor }}</div>
+  </div>
+  <a href="{% url 'room_list' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Back to Rooms</a>
+</div>
+
+<div class="grid grid-2" style="max-width:860px;gap:1.5rem;">
+  <div class="card">
+    <div class="card-header"><div class="card-title">🛎️ Booking Details</div></div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="room" value="{{ room.id }}">
+        <div class="grid grid-2" style="gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Check-In Date *</label>
+            {{ form.check_in_date }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Check-Out Date *</label>
+            {{ form.check_out_date }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Number of Guests *</label>
+          {{ form.num_guests }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Special Requests (Optional)</label>
+          {{ form.special_requests }}
+        </div>
+        
+        <h4 style="margin: 1.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary);"><i class="fa-solid fa-credit-card"></i> Payment Method</h4>
+        <div class="form-group">
+          <label class="form-label">Select Payment Option *</label>
+          <select name="payment_method" id="payment-method-select" class="form-control" required style="font-weight: 600;">
+            {% for value, name in form.fields.payment_method.choices %}
+              <option value="{{ value }}">{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- UPI QR Code Section (Hidden by default) -->
+        <div id="upi-qr-section" style="display: none; background: white; padding: 1.5rem; border-radius: 12px; text-align: center; margin: 1.5rem 0; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid var(--border-subtle);">
+          <h4 style="margin-top: 0; color: var(--text-primary);">Scan to Pay</h4>
+          <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; display: inline-block; margin-bottom: 1rem;">
+            <!-- Generates dynamic QR code for the provided UPI ID -->
+            <img id="dynamic-qr" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=basava9240-1@okicici&pn=Basavaraju&cu=INR" alt="UPI QR Code" style="width: 200px; height: 200px; border-radius: 8px;">
+          </div>
+          <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">Basavaraju Basavaraju</div>
+          <div style="font-size: 0.95rem; color: var(--text-muted); margin-top: 0.25rem;">UPI ID: basava9240-1@okicici</div>
+          <div style="margin-top: 1rem; font-size: 0.85rem; color: #10b981; font-weight: 600;"><i class="fa-solid fa-shield-check"></i> Secure UPI Payment</div>
+        </div>
+
+        <div class="card" style="background:var(--bg-elevated);margin:1rem 0;padding:1rem;border-radius:var(--radius-md);">
+          <div class="flex justify-between text-sm mb-sm">
+            <span class="text-muted">Rate per night</span>
+            <span class="font-bold">₹{{ room.category.base_rate }}</span>
+          </div>
+          <div class="flex justify-between text-sm mb-sm">
+            <span class="text-muted">Nights</span>
+            <span class="font-bold" id="nights-count">—</span>
+          </div>
+          <div class="divider"></div>
+          <div class="flex justify-between">
+            <span class="font-bold">Estimated Total</span>
+            <span style="font-size:1.2rem;font-weight:800;color:var(--primary-light);" id="total-price">—</span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-full btn-lg">
+          <i class="fa-solid fa-calendar-check"></i> Confirm Booking
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">🏨 Room Info</div></div>
+    <div class="card-body">
+      <div style="text-align:center;padding:2rem 0;background:var(--bg-elevated);border-radius:var(--radius-lg);margin-bottom:1.5rem;">
+        <div style="font-size:4rem;">🛏️</div>
+        <div style="font-size:2rem;font-weight:900;margin-top:0.5rem;">{{ room.room_number }}</div>
+        <span class="badge badge-success" style="margin-top:0.5rem;">{{ room.status }}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="flex justify-between text-sm"><span class="text-muted">Category</span><span class="font-bold">{{ room.category.name }}</span></div>
+        <div class="flex justify-between text-sm"><span class="text-muted">Floor</span><span class="font-bold">{{ room.floor }}</span></div>
+        <div class="flex justify-between text-sm"><span class="text-muted">Max Occupancy</span><span class="font-bold">{{ room.category.max_occupancy }} guests</span></div>
+        <div class="flex justify-between text-sm"><span class="text-muted">Nightly Rate</span><span class="font-bold" style="color:var(--primary-light);">₹{{ room.category.base_rate }}</span></div>
+        {% if room.kitchen_location %}<div class="flex justify-between text-sm"><span class="text-muted">Kitchen Location</span><span class="font-bold">{{ room.kitchen_location }}</span></div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const rate = {{ room.category.base_rate }};
+let currentTotal = 0;
+
+document.getElementById('id_check_in_date').addEventListener('change', updatePrice);
+document.getElementById('id_check_out_date').addEventListener('change', updatePrice);
+document.getElementById('id_num_guests').addEventListener('change', updatePrice);
+document.getElementById('id_num_guests').addEventListener('keyup', updatePrice);
+
+// Listen to Payment Method changes to show/hide UPI QR and update amount
+const paymentSelect = document.getElementById('payment-method-select');
+const upiSection = document.getElementById('upi-qr-section');
+const dynamicQr = document.getElementById('dynamic-qr');
+
+paymentSelect.addEventListener('change', function() {
+  if (this.value === 'SCANNER') {
+    upiSection.style.display = 'block';
+    // Update QR code with the specific amount dynamically
+    const upiUrl = `upi://pay?pa=basava9240-1@okicici&pn=Basavaraju&cu=INR&am=${currentTotal}`;
+    dynamicQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+  } else {
+    upiSection.style.display = 'none';
+  }
+});
+
+function updatePrice() {
+  const ci = document.getElementById('id_check_in_date').value;
+  const co = document.getElementById('id_check_out_date').value;
+  const guests = parseInt(document.getElementById('id_num_guests').value) || 1;
+  
+  if (ci && co) {
+    const nights = Math.max(1, Math.round((new Date(co) - new Date(ci)) / 86400000));
+    let nightlyRate = rate;
+    if (guests > 4) {
+      nightlyRate = rate + (guests - 4) * (rate / 4);
+    }
+    
+    currentTotal = (nights * nightlyRate).toFixed(2);
+    document.getElementById('nights-count').textContent = nights + ' night' + (nights > 1 ? 's' : '');
+    document.getElementById('total-price').textContent = '₹' + currentTotal;
+    
+    // Trigger change event to update QR if UPI is already selected
+    paymentSelect.dispatchEvent(new Event('change'));
+  }
+}
+// Set defaults
+const today = new Date().toISOString().split('T')[0];
+const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+if (!document.getElementById('id_check_in_date').value) document.getElementById('id_check_in_date').value = today;
+if (!document.getElementById('id_check_out_date').value) document.getElementById('id_check_out_date').value = tomorrow;
+updatePrice();
+</script>
+{% endblock %}

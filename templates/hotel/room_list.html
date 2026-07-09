@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Rooms{% endblock %}
+{% block page_header %}Rooms Management{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header flex justify-between items-center">
+    <div class="card-title">Property Rooms</div>
+  </div>
+  <div class="card-body">
+    <div class="grid grid-4" style="gap: 1.5rem;">
+      {% for room in rooms %}
+      <div class="card" style="border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+        <div class="card-body" style="padding: 1.5rem; text-align: center;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">{{ room.room_number }}</div>
+          <div style="font-size: 1.1rem; font-weight: 700;">{{ room.category.name }}</div>
+          <div class="text-muted text-sm" style="margin-bottom: 1rem;">Floor {{ room.floor }}</div>
+          
+          {% if room.kitchen_location %}
+          <div class="text-sm" style="background: var(--bg-hover); padding: 0.3rem 0.6rem; border-radius: 4px; display: inline-block; margin-bottom: 1rem; color: var(--text-secondary);">
+            <i class="fa-solid fa-fire-burner"></i> Kitchen: {{ room.kitchen_location }}
+          </div>
+          {% endif %}
+          
+          <div style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">₹{{ room.category.base_rate }}<span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 400;">/night</span></div>
+          
+          <div style="margin-bottom: 1.5rem;">
+            {% if room.status == 'AVAILABLE' %}
+            <span class="badge badge-success"><i class="fa-solid fa-circle-check" style="margin-right: 4px;"></i>AVAILABLE</span>
+            {% elif room.status == 'OCCUPIED' %}
+            <span class="badge badge-warning"><i class="fa-solid fa-user-lock" style="margin-right: 4px;"></i>OCCUPIED</span>
+            {% else %}
+            <span class="badge badge-danger">{{ room.status }}</span>
+            {% endif %}
+          </div>
+          
+          {% if room.status == 'AVAILABLE' %}
+          <a href="{% url 'book_room' room.id %}" class="btn btn-primary btn-sm" style="width: 100%; justify-content: center;">Book Room</a>
+          {% else %}
+          <button class="btn btn-secondary btn-sm" style="width: 100%; justify-content: center;" disabled>Unavailable</button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Transactions - Inventory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Transaction History</h1>
+    <p class="text-muted">Log of all stock movements and adjustments.</p>
+  </div>
+  <a href="{% url 'stock_list' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Back to Stock</a>
+</div>
+
+<div class="card" style="padding: 0;">
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr style="border-bottom: 1px solid var(--border); text-align: left;">
+        <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Date</th>
+        <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Item</th>
+        <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Type</th>
+        <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary); text-align: right;">Quantity</th>
+        <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for txn in transactions %}
+      <tr style="border-bottom: 1px solid var(--border-subtle); transition: background 0.2s;">
+        <td style="padding: 1.5rem; color: var(--text-muted);">{{ txn.created_at|date:"M d, Y h:i A" }}</td>
+        <td style="padding: 1.5rem; font-weight: 600;">{{ txn.stock_item.name }}</td>
+        <td style="padding: 1.5rem;">
+          <span class="badge" style="
+            {% if txn.transaction_type == 'IN' %}background: #dcfce7; color: #16a34a;
+            {% elif txn.transaction_type == 'OUT' %}background: #fee2e2; color: #dc2626;
+            {% else %}background: #f3f4f6; color: #4b5563;{% endif %}
+            padding: 0.4rem 0.8rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700;
+          ">
+            {{ txn.get_transaction_type_display }}
+          </span>
+        </td>
+        <td style="padding: 1.5rem; text-align: right; font-weight: 700; {% if txn.transaction_type == 'IN' %}color: #16a34a;{% elif txn.transaction_type == 'OUT' %}color: #dc2626;{% endif %}">
+          {% if txn.transaction_type == 'IN' %}+{% elif txn.transaction_type == 'OUT' %}-{% endif %}{{ txn.quantity }}
+        </td>
+        <td style="padding: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">{{ txn.reason }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" style="padding: 3rem; text-align: center; color: var(--text-muted);">
+          <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fa-solid fa-history"></i></div>
+          <p>No inventory transactions recorded yet.</p>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

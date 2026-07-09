@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Stock List - Inventory{% endblock %}
+
+{% block content %}
+<!-- Warehouse Banner -->
+<div style="height: 200px; background-image: linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.2)), url('https://images.unsplash.com/photo-1586528116311-ad8ed7c83a50?w=1200&q=80'); background-size: cover; background-position: center; border-radius: var(--radius-lg); margin-bottom: 2rem; display: flex; flex-direction: column; justify-content: center; padding: 3rem; color: white; box-shadow: var(--shadow-md);">
+  <h1 class="page-title" style="color: white; font-size: 2.5rem; font-weight: 900; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.5);"><i class="fa-solid fa-boxes-stacked" style="color: var(--primary);"></i> Inventory Control</h1>
+  <p style="font-size: 1.1rem; font-weight: 500; opacity: 0.9; max-width: 600px; margin-top: 0.5rem; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">Manage your warehouse stock, value assets, and quickly log IN/OUT movements.</p>
+</div>
+
+<div class="page-header">
+  <div>
+    <h2 style="font-size: 1.5rem; font-weight: 800; margin: 0;">Stock Valuation: <span style="color: var(--primary);">${{ valuation }}</span></h2>
+  </div>
+  <a href="{% url 'supplier_list' %}" class="btn btn-secondary"><i class="fa-solid fa-truck"></i> Manage Suppliers</a>
+</div>
+
+<div class="card" style="padding: 0; box-shadow: var(--shadow-md);">
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr style="border-bottom: 1px solid var(--border); text-align: left; background: #f8fafc;">
+        <th style="padding: 1.5rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px;">Item Code</th>
+        <th style="padding: 1.5rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px;">Item Name</th>
+        <th style="padding: 1.5rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px;">Category</th>
+        <th style="padding: 1.5rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; text-align: right;">Quantity</th>
+        <th style="padding: 1.5rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; text-align: right;">Status</th>
+        <th style="padding: 1.5rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; text-align: center;">Quick Adjust</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
+        <td style="padding: 1.5rem; color: var(--text-muted); font-weight: 700; font-family: monospace;">{{ item.sku }}</td>
+        <td style="padding: 1.5rem; font-weight: 700; color: var(--text-primary);">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            {% cycle '🥑' '🍷' '🛏️' '🧼' '🥩' as icon %}
+            <span style="font-size: 1.5rem; background: var(--bg-body); padding: 0.5rem; border-radius: 8px;">{{ icon }}</span>
+            <div>
+              <div>{{ item.name }}</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">Supplier: {{ item.supplier.name|default:"Internal" }}</div>
+            </div>
+          </div>
+        </td>
+        <td style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">{{ item.category }}</td>
+        <td style="padding: 1.5rem; text-align: right; font-weight: 800; font-size: 1.1rem;">
+          {{ item.quantity }} <span style="font-size: 0.85rem; color: var(--text-muted);">{{ item.unit }}</span>
+        </td>
+        <td style="padding: 1.5rem; text-align: right;">
+          {% if item.quantity <= item.reorder_level %}
+          <span class="badge" style="background: #fee2e2; color: #dc2626; padding: 0.5rem 1rem; border-radius: 99px; font-size: 0.85rem; font-weight: 800; box-shadow: 0 2px 4px rgba(220,38,38,0.2);">Low Stock</span>
+          {% else %}
+          <span class="badge" style="background: #dcfce7; color: #16a34a; padding: 0.5rem 1rem; border-radius: 99px; font-size: 0.85rem; font-weight: 800;">Optimal</span>
+          {% endif %}
+        </td>
+        <td style="padding: 1.5rem; text-align: center;">
+          <form method="POST" action="{% url 'stock_list' %}" style="display: flex; gap: 0.5rem; justify-content: center; align-items: center;">
+            {% csrf_token %}
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <input type="hidden" name="reason" value="Manual Adjustment via Warehouse App">
+            
+            <div style="display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: white;">
+              <select name="transaction_type" style="padding: 0.5rem; border: none; border-right: 1px solid var(--border); font-weight: 700; background: transparent; outline: none;" required>
+                <option value="IN" style="color: #16a34a;">+ IN</option>
+                <option value="OUT" style="color: #dc2626;">- OUT</option>
+              </select>
+              <input type="number" name="quantity" min="1" value="1" style="width: 60px; padding: 0.5rem; border: none; text-align: center; font-weight: 700; outline: none;" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="padding: 0.5rem; border-radius: 8px;"><i class="fa-solid fa-check"></i></button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" style="padding: 5rem; text-align: center; color: var(--text-muted);">
+          <div style="font-size: 4rem; margin-bottom: 1rem; color: var(--border);"><i class="fa-solid fa-boxes-stacked"></i></div>
+          <h3 style="font-size: 1.5rem; color: var(--text-secondary);">No stock items found.</h3>
+          <p>Initialize your warehouse database to begin tracking.</p>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

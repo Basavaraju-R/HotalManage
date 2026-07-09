@@ -1,0 +1,355 @@
+{% extends 'base_b2c.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Property Detail Styles Booking.com Clone */
+    .prop-detail-container {
+        max-width: 1140px;
+        margin: 1.5rem auto;
+        padding: 0 1rem;
+    }
+
+    /* Header */
+    .prop-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .prop-title-box h1 {
+        font-size: 1.75rem;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .prop-title-box .stars {
+        color: var(--bkg-yellow);
+        font-size: 0.9rem;
+    }
+
+    .prop-type-badge {
+        background: #6b7280;
+        color: white;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        margin-right: 0.5rem;
+    }
+
+    .prop-address {
+        font-size: 0.9rem;
+        color: var(--bkg-link);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-reserve-top {
+        background: var(--bkg-link);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+    .btn-reserve-top:hover {
+        background: #0056b3;
+    }
+
+    /* Photo Grid */
+    .prop-photo-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        grid-template-rows: 200px 200px;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .prop-photo-main {
+        grid-row: 1 / span 2;
+        grid-column: 1;
+    }
+
+    .prop-photo-grid img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        cursor: pointer;
+    }
+
+    .prop-photo-grid img:hover {
+        opacity: 0.9;
+    }
+
+    /* Content Layout */
+    .prop-content-layout {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .prop-description {
+        flex: 2;
+        line-height: 1.6;
+        color: #333;
+    }
+
+    .prop-highlights {
+        flex: 1;
+        background: #ebf3ff;
+        padding: 1.5rem;
+        border-radius: 4px;
+        height: fit-content;
+    }
+
+    .highlight-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .highlight-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+
+    /* Availability Table */
+    .availability-section h2 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .room-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid var(--bkg-border);
+    }
+
+    .room-table th {
+        background: var(--bkg-blue);
+        color: white;
+        text-align: left;
+        padding: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .room-table td {
+        border: 1px solid var(--bkg-border);
+        padding: 1rem;
+        vertical-align: top;
+    }
+
+    .room-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--bkg-link);
+        margin: 0 0 0.5rem 0;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .room-bed {
+        font-size: 0.85rem;
+        color: #555;
+    }
+
+    .room-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    
+    .room-tax {
+        font-size: 0.8rem;
+        color: #555;
+    }
+
+    .room-features {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .room-features li {
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--bkg-success);
+    }
+
+    .btn-reserve {
+        display: block;
+        width: 100%;
+        text-align: center;
+        background: var(--bkg-link);
+        color: white;
+        padding: 0.75rem;
+        text-decoration: none;
+        border-radius: 4px;
+        font-weight: 700;
+        margin-top: 1rem;
+    }
+    .btn-reserve:hover {
+        background: #0056b3;
+    }
+</style>
+
+<div class="prop-detail-container">
+    
+    <div class="prop-header">
+        <div class="prop-title-box">
+            <h1>
+                <span class="prop-type-badge">{{ property.get_property_type_display }}</span>
+                {{ property.name }}
+                <span class="stars">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                </span>
+            </h1>
+            <div class="prop-address">
+                <i class="fa-solid fa-location-dot"></i> {{ property.address }}, {{ property.city }}
+                <a href="#" style="color:var(--bkg-link); text-decoration:none; margin-left: 0.5rem;">Excellent location - show map</a>
+            </div>
+        </div>
+        <div>
+            <a href="#rooms" class="btn-reserve-top">Reserve</a>
+        </div>
+    </div>
+
+    <div class="prop-photo-grid">
+        <div class="prop-photo-main">
+            <img src="{% if property.image_url %}{{ property.image_url }}{% else %}https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80{% endif %}" alt="{{ property.name }}">
+        </div>
+        <div>
+            <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=600&q=80" alt="Room 1">
+        </div>
+        <div>
+            <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=600&q=80" alt="Room 2">
+        </div>
+        <div>
+            <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=600&q=80" alt="Bathroom">
+        </div>
+        <div style="position: relative;">
+            <img src="https://images.unsplash.com/photo-1551882547-ff40c0d5e9ce?auto=format&fit=crop&w=600&q=80" alt="View">
+            <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.25rem; cursor: pointer;">
+                +45 photos
+            </div>
+        </div>
+    </div>
+
+    <div class="prop-content-layout">
+        <div class="prop-description">
+            <p>You're eligible for a Genius discount at {{ property.name }}! To save at this property, all you have to do is sign in.</p>
+            <p>{{ property.description|default:"Located in the heart of the city, this property offers premium amenities, free Wi-Fi, and excellent service. A great choice for travelers interested in shopping and city walks." }}</p>
+            <p>The accommodation features a 24-hour front desk, airport transfers, room service and free WiFi throughout the property.</p>
+            <p>At the hotel, every room comes with air conditioning, a seating area, a flat-screen TV with satellite channels, a safety deposit box and a private bathroom with a shower, free toiletries and a hairdryer.</p>
+            
+            <h3 style="margin-top: 2rem;">Most popular facilities</h3>
+            <div style="display: flex; gap: 1rem; color: #008234; font-weight: 600;">
+                <div><i class="fa-solid fa-wifi"></i> Free WiFi</div>
+                <div><i class="fa-solid fa-car"></i> Airport shuttle</div>
+                <div><i class="fa-solid fa-ban-smoking"></i> Non-smoking rooms</div>
+                <div><i class="fa-solid fa-mug-hot"></i> Tea/coffee maker in all rooms</div>
+            </div>
+        </div>
+        
+        <div class="prop-highlights">
+            <div class="highlight-title">Property highlights</div>
+            <div class="highlight-item">
+                <i class="fa-solid fa-location-dot" style="font-size: 1.2rem;"></i>
+                <div>
+                    <strong>Top location:</strong> Highly rated by recent guests (9.0)
+                </div>
+            </div>
+            <div class="highlight-item">
+                <i class="fa-solid fa-bed" style="font-size: 1.2rem;"></i>
+                <div>
+                    <strong>Want a great night's sleep?</strong> This hotel was highly rated for its very comfy beds.
+                </div>
+            </div>
+            <a href="#rooms" class="btn-reserve-top" style="width: 100%; display: block; text-align: center; box-sizing: border-box; margin-top: 1rem;">Reserve</a>
+        </div>
+    </div>
+
+    <div id="rooms" class="availability-section">
+        <h2>Availability</h2>
+        <table class="room-table">
+            <thead>
+                <tr>
+                    <th style="width: 30%;">Accommodation Type</th>
+                    <th style="width: 15%;">Number of guests</th>
+                    <th style="width: 20%;">Price for 1 night</th>
+                    <th style="width: 25%;">Your choices</th>
+                    <th style="width: 10%;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td>
+                        <h3 class="room-name">{{ category.name }}</h3>
+                        <div class="room-bed"><i class="fa-solid fa-bed"></i> Max Occupancy: {{ category.max_occupancy }}</div>
+                        <div style="margin-top: 1rem; font-size: 0.85rem; color: #008234;">
+                            <div><i class="fa-solid fa-mug-hot"></i> Free breakfast</div>
+                            <div><i class="fa-solid fa-check"></i> Free cancellation</div>
+                        </div>
+                    </td>
+                    <td style="font-size: 1.25rem;">
+                        {% for i in "123456"|make_list %}
+                            {% if forloop.counter <= category.max_occupancy %}
+                                <i class="fa-solid fa-user"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <div class="room-price">₹ {{ category.base_rate }}</div>
+                        <div class="room-tax">+ ₹ 450 taxes and charges</div>
+                    </td>
+                    <td>
+                        <ul class="room-features">
+                            <li><i class="fa-solid fa-check"></i> No prepayment needed – pay at the property</li>
+                            <li><i class="fa-solid fa-check"></i> We price match</li>
+                        </ul>
+                    </td>
+                    <td>
+                        {% if category.available_room %}
+                            <select style="width: 100%; padding: 0.5rem; margin-bottom: 0.5rem; border: 1px solid var(--bkg-border); border-radius: 4px;">
+                                <option value="1">1</option>
+                            </select>
+                            <a href="{% url 'book_room' category.available_room.id %}" class="btn-reserve">Reserve</a>
+                            <div style="font-size: 0.75rem; color: #555; text-align: center; margin-top: 0.5rem;">
+                                It only takes 2 minutes
+                            </div>
+                        {% else %}
+                            <div style="color: #d93025; font-weight: 700; padding: 0.5rem; border: 1px solid #d93025; border-radius: 4px; text-align: center;">
+                                Sold out
+                            </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 2rem;">No room categories available at this property.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Housekeeping{% endblock %}
+{% block page_header %}Housekeeping{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title">🧹 Housekeeping Tracker</div>
+  <div class="page-subtitle">Monitor and update room cleaning status</div>
+</div>
+{% if logs %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Room Cleaning Status</div>
+    <div class="flex gap-md">
+      <span class="badge badge-danger">Dirty: {% for l in logs %}{% if l.clean_status == 'DIRTY' %}✓{% endif %}{% endfor %}</span>
+      <span class="badge badge-warning">Cleaning: {% for l in logs %}{% if l.clean_status == 'CLEANING' %}✓{% endif %}{% endfor %}</span>
+      <span class="badge badge-success">Clean: {% for l in logs %}{% if l.clean_status == 'CLEAN' %}✓{% endif %}{% endfor %}</span>
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table class="table" id="searchable-table">
+      <thead><tr><th>Room</th><th>Status</th><th>Housekeeper</th><th>Notes</th><th>Update</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td><span class="font-bold">{{ log.room.room_number }}</span><div class="text-xs text-muted">{{ log.room.category.name }}</div></td>
+          <td>
+            <span class="badge {% if log.clean_status == 'DIRTY' %}badge-danger{% elif log.clean_status == 'CLEANING' %}badge-warning{% else %}badge-success{% endif %}">
+              {% if log.clean_status == 'DIRTY' %}🔴{% elif log.clean_status == 'CLEANING' %}🟡{% else %}🟢{% endif %}
+              {{ log.clean_status }}
+            </span>
+          </td>
+          <td>{{ log.housekeeper.username|default:"Unassigned" }}</td>
+          <td class="text-sm text-muted">{{ log.notes|truncatechars:40|default:"—" }}</td>
+          <td>
+            <form method="post" style="display:flex;gap:0.5rem;align-items:center;">
+              {% csrf_token %}
+              <input type="hidden" name="log_id" value="{{ log.id }}">
+              <select name="clean_status" class="form-control" style="width:120px;padding:0.3rem 0.5rem;font-size:0.78rem;">
+                <option value="DIRTY" {% if log.clean_status == 'DIRTY' %}selected{% endif %}>Dirty</option>
+                <option value="CLEANING" {% if log.clean_status == 'CLEANING' %}selected{% endif %}>Cleaning</option>
+                <option value="CLEAN" {% if log.clean_status == 'CLEAN' %}selected{% endif %}>Clean</option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Update</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🧹</div>
+  <div class="empty-title">No housekeeping tasks</div>
+  <div class="empty-desc">Tasks appear automatically when guests check out.</div>
+</div>
+{% endif %}
+{% endblock %}

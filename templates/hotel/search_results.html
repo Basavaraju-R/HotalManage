@@ -1,0 +1,483 @@
+{% extends 'base_b2c.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Booking.com Style OTA Search Results CSS */
+    :root {
+        --bkg-blue: #003b95;
+        --bkg-yellow: #febb02;
+        --bkg-yellow-hover: #e5a902;
+        --bkg-bg: #f5f5f5;
+        --bkg-text: #1a1a1a;
+        --bkg-link: #006ce4;
+        --bkg-border: #e7e7e7;
+        --bkg-success: #008234;
+        --bkg-card-bg: #ffffff;
+    }
+
+    body {
+        background-color: var(--bkg-bg);
+        font-family: 'BlinkMacSystemFont', '-apple-system', 'Segoe UI', 'Roboto', Helvetica, Arial, sans-serif;
+        color: var(--bkg-text);
+    }
+
+    .ota-container {
+        max-width: 1140px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        display: flex;
+        gap: 1.5rem;
+        align-items: flex-start;
+    }
+
+    /* Sidebar (Yellow Search Box + Filters) */
+    .ota-sidebar {
+        width: 280px;
+        flex-shrink: 0;
+    }
+
+    .search-box {
+        background: var(--bkg-yellow);
+        border-radius: 8px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .search-box h3 {
+        margin: 0 0 1rem 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1a1a1a;
+    }
+
+    .search-group {
+        margin-bottom: 0.75rem;
+        background: #fff;
+        border-radius: 4px;
+        padding: 0.2rem;
+        border: 2px solid transparent;
+    }
+    
+    .search-group:focus-within {
+        border-color: var(--bkg-blue);
+    }
+
+    .search-group label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.25rem 0.5rem 0;
+        color: #1a1a1a;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.25rem 0.5rem 0.5rem;
+        border: none;
+        background: transparent;
+        font-size: 0.95rem;
+        outline: none;
+        color: #1a1a1a;
+    }
+
+    .btn-search {
+        width: 100%;
+        background: var(--bkg-blue);
+        color: white;
+        border: none;
+        padding: 0.85rem;
+        border-radius: 4px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        margin-top: 0.5rem;
+    }
+
+    .btn-search:hover {
+        opacity: 0.9;
+    }
+
+    .filter-box {
+        background: var(--bkg-card-bg);
+        border: 1px solid var(--bkg-border);
+        border-radius: 4px;
+    }
+
+    .filter-box h4 {
+        margin: 0;
+        font-size: 1rem;
+        padding: 1rem;
+        border-bottom: 1px solid var(--bkg-border);
+        font-weight: 700;
+    }
+
+    .filter-section {
+        padding: 1rem;
+        border-bottom: 1px solid var(--bkg-border);
+    }
+
+    .filter-section-title {
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+    }
+
+    .filter-option {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+
+    .filter-option input {
+        margin-right: 0.5rem;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--bkg-blue);
+    }
+
+    /* Main Content */
+    .ota-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ota-header {
+        margin-bottom: 1rem;
+    }
+
+    .ota-header h1 {
+        margin: 0 0 1rem 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .sort-bar {
+        display: flex;
+        background: #fff;
+        border: 1px solid var(--bkg-border);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+    }
+
+    .sort-btn {
+        flex: 1;
+        background: none;
+        border: none;
+        padding: 0.75rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border-right: 1px solid var(--bkg-border);
+        cursor: pointer;
+        color: var(--bkg-text);
+    }
+    .sort-btn:last-child { border-right: none; }
+    .sort-btn.active { background: #f0f6fd; color: var(--bkg-blue); }
+    .sort-btn:hover { background: #f0f6fd; }
+
+    /* Property Cards */
+    .property-card {
+        background: var(--bkg-card-bg);
+        border: 1px solid var(--bkg-border);
+        border-radius: 4px;
+        display: flex;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+
+    .property-image {
+        width: 240px;
+        height: 240px;
+        border-radius: 4px;
+        overflow: hidden;
+        flex-shrink: 0;
+        margin-right: 1.25rem;
+    }
+
+    .property-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .property-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .property-top {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .property-title-wrap {
+        flex: 1;
+        padding-right: 1rem;
+    }
+
+    .property-title {
+        margin: 0 0 0.25rem 0;
+        font-size: 1.25rem;
+        color: var(--bkg-link);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .property-title:hover {
+        text-decoration: underline;
+    }
+
+    .property-location {
+        font-size: 0.85rem;
+        color: var(--bkg-link);
+        margin-bottom: 0.5rem;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    /* Rating Block */
+    .property-rating-box {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-align: right;
+    }
+
+    .rating-text {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .rating-reviews {
+        font-size: 0.75rem;
+        color: #555;
+    }
+
+    .rating-score {
+        background: var(--bkg-blue);
+        color: white;
+        padding: 0.4rem;
+        border-radius: 6px 6px 6px 0;
+        font-weight: 700;
+        font-size: 1rem;
+        min-width: 32px;
+        text-align: center;
+    }
+
+    .property-description {
+        font-size: 0.85rem;
+        color: #333;
+        margin: 0.75rem 0;
+        line-height: 1.4;
+        flex: 1;
+    }
+    
+    .property-type-badge {
+        display: inline-block;
+        background: #e6e6e6;
+        color: #333;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-top: 0.5rem;
+    }
+
+    /* Bottom Pricing Block */
+    .property-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 1rem;
+    }
+
+    .property-tags {
+        font-size: 0.85rem;
+        color: var(--bkg-success);
+        font-weight: 700;
+    }
+
+    .property-tags i { margin-right: 0.25rem; }
+
+    .property-price-box {
+        text-align: right;
+    }
+
+    .price-duration {
+        font-size: 0.75rem;
+        color: #555;
+        margin-bottom: 0.25rem;
+    }
+
+    .price-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--bkg-text);
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-availability {
+        background: var(--bkg-link);
+        color: white;
+        border: none;
+        padding: 0.6rem 1rem;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-availability:hover {
+        background: #0056b3;
+    }
+
+    /* Empty State */
+    .empty-state {
+        background: var(--bkg-card-bg);
+        border: 1px solid var(--bkg-border);
+        border-radius: 4px;
+        padding: 3rem 2rem;
+        text-align: center;
+    }
+    .empty-state h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+
+    @media (max-width: 768px) {
+        .ota-container { flex-direction: column; }
+        .ota-sidebar { width: 100%; }
+        .property-card { flex-direction: column; }
+        .property-image { width: 100%; height: 200px; margin-right: 0; margin-bottom: 1rem; }
+    }
+</style>
+
+<div class="ota-container">
+    
+    <!-- Left Sidebar -->
+    <aside class="ota-sidebar">
+        <!-- Yellow Search Box -->
+        <div class="search-box">
+            <h3>Search</h3>
+            <form action="{% url 'ota_search' %}" method="GET">
+                <div class="search-group">
+                    <label>Destination/property name:</label>
+                    <input type="text" name="city" value="{{ request.GET.city }}" class="search-input" placeholder="e.g. Karachi">
+                </div>
+                
+                <div class="search-group">
+                    <label>Property Type:</label>
+                    <select name="type" class="search-input">
+                        <option value="">All Types</option>
+                        <option value="HOTEL" {% if request.GET.type == 'HOTEL' %}selected{% endif %}>Hotels</option>
+                        <option value="VILLA" {% if request.GET.type == 'VILLA' %}selected{% endif %}>Villas</option>
+                        <option value="APARTMENT" {% if request.GET.type == 'APARTMENT' %}selected{% endif %}>Apartments</option>
+                        <option value="RESORT" {% if request.GET.type == 'RESORT' %}selected{% endif %}>Resorts</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-search">Search</button>
+            </form>
+        </div>
+
+        <!-- Filters Box -->
+        <div class="filter-box">
+            <h4>Filter by:</h4>
+            
+            <div class="filter-section">
+                <div class="filter-section-title">Popular filters</div>
+                <label class="filter-option"><input type="checkbox"> Free cancellation</label>
+                <label class="filter-option"><input type="checkbox"> Breakfast included</label>
+                <label class="filter-option"><input type="checkbox"> Swimming pool</label>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-section-title">Review score</div>
+                <label class="filter-option"><input type="checkbox"> Superb: 9+</label>
+                <label class="filter-option"><input type="checkbox"> Very good: 8+</label>
+                <label class="filter-option"><input type="checkbox"> Good: 7+</label>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ota-main">
+        <div class="ota-header">
+            <h1>{% if request.GET.city %}Properties in {{ request.GET.city }}{% else %}All properties{% endif %}</h1>
+        </div>
+
+        <div class="sort-bar">
+            <button class="sort-btn active">Our top picks</button>
+            <button class="sort-btn">Lowest price first</button>
+            <button class="sort-btn">Star rating and price</button>
+            <button class="sort-btn">Top reviewed</button>
+        </div>
+
+        {% if properties %}
+            {% for property in properties %}
+            <div class="property-card">
+                <div class="property-image">
+                    <img src="{% if property.image_url %}{{ property.image_url }}{% else %}https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80{% endif %}" alt="{{ property.name }}">
+                </div>
+                <div class="property-content">
+                    <div class="property-top">
+                        <div class="property-title-wrap">
+                            <a href="{% url 'property_detail' property.id %}" class="property-title">{{ property.name }}</a>
+                            <div class="property-location">
+                                {{ property.city }}, {{ property.address }} - Show on map
+                            </div>
+                            <span class="property-type-badge">{{ property.get_property_type_display }}</span>
+                        </div>
+                        <div class="property-rating-box">
+                            <div>
+                                <div class="rating-text">
+                                    {% if forloop.counter|divisibleby:2 %}Exceptional{% else %}Superb{% endif %}
+                                </div>
+                                <div class="rating-reviews">{{ property.rooms.count|add:15 }} reviews</div>
+                            </div>
+                            <div class="rating-score">
+                                {% if forloop.counter|divisibleby:2 %}9.6{% else %}9.2{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="property-description">
+                        {{ property.description|default:"Set in "|add:property.city|add:", "|add:property.name|add:" offers air-conditioned accommodation with free WiFi and excellent views. Featuring a 24-hour front desk and private parking." }}
+                    </div>
+                    
+                    <div class="property-bottom">
+                        <div class="property-tags">
+                            {% if property.rooms.count > 0 %}
+                                <div><i class="fa-solid fa-check"></i> Free cancellation</div>
+                                <div style="color: #008234; font-size: 0.8rem; font-weight: normal;">You can cancel later, so lock in this great price today!</div>
+                            {% else %}
+                                <div style="color: #d93025;"><i class="fa-solid fa-exclamation-circle"></i> Sold out on your dates</div>
+                            {% endif %}
+                        </div>
+                        <div class="property-price-box">
+                            {% if property.starting_price > 0 %}
+                                <div class="price-duration">1 night, 2 adults</div>
+                                <div class="price-value">₹ {{ property.starting_price }}</div>
+                            {% endif %}
+                            <a href="{% url 'property_detail' property.id %}" class="btn-availability">Check availability <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem; margin-left: 0.3rem;"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h2>No properties found</h2>
+                <p>Try adjusting your filters or searching for a different destination.</p>
+            </div>
+        {% endif %}
+
+    </main>
+</div>
+
+{% endblock %}

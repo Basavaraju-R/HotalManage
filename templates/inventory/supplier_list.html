@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Suppliers - Inventory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Suppliers</h1>
+    <p class="text-muted">Manage your restaurant and hotel suppliers.</p>
+  </div>
+  <a href="{% url 'stock_list' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Back to Stock</a>
+</div>
+
+<div class="grid grid-2" style="align-items: start;">
+  <!-- Supplier List -->
+  <div class="card" style="padding: 0;">
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr style="border-bottom: 1px solid var(--border); text-align: left;">
+          <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Supplier Name</th>
+          <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Contact</th>
+          <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Email</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for supplier in suppliers %}
+        <tr style="border-bottom: 1px solid var(--border-subtle); transition: background 0.2s;">
+          <td style="padding: 1.5rem; font-weight: 600;">{{ supplier.name }}</td>
+          <td style="padding: 1.5rem;">{{ supplier.contact_person }}<br><small class="text-muted">{{ supplier.phone }}</small></td>
+          <td style="padding: 1.5rem;"><a href="mailto:{{ supplier.email }}" style="color: var(--info); text-decoration: none;">{{ supplier.email }}</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3" style="padding: 3rem; text-align: center; color: var(--text-muted);">
+            <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fa-solid fa-truck"></i></div>
+            <p>No suppliers registered yet.</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add Supplier Form -->
+  <div class="card">
+    <h3 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Add New Supplier</h3>
+    <form method="POST" action="{% url 'supplier_list' %}">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-secondary);">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}
+        <small class="text-muted" style="display: block; margin-top: 0.25rem;">{{ field.help_text }}</small>
+        {% endif %}
+        {% for error in field.errors %}
+        <div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.25rem;">{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary w-full" style="margin-top: 1rem;"><i class="fa-solid fa-plus"></i> Add Supplier</button>
+    </form>
+  </div>
+</div>
+
+<style>
+  /* Form Field Styling overrides */
+  .card input, .card textarea, .card select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+  .card input:focus, .card textarea:focus, .card select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(237,28,36,0.1);
+  }
+</style>
+{% endblock %}

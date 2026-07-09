@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.id }} - Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Order #{{ order.id }}</h1>
+    <p class="text-muted">{% if order.table %}{{ order.table.name }}{% else %}Takeaway{% endif %} • {{ order.created_at|date:"M d, Y h:i A" }}</p>
+  </div>
+  <div>
+    {% if order.status != 'PAID' %}
+    <form method="POST" action="{% url 'pay_bill' order.id %}" style="display: inline;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success" onclick="return confirm('Confirm payment received?');"><i class="fa-solid fa-check-double"></i> Mark as Paid</button>
+    </form>
+    {% else %}
+    <span class="badge" style="background: #10b981; color: #fff; padding: 0.6rem 1.2rem; font-size: 1rem; border-radius: 8px;"><i class="fa-solid fa-check-circle"></i> Paid</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <!-- Order Items -->
+  <div class="card">
+    <h3 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Order Items</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr style="border-bottom: 1px solid var(--border); text-align: left; color: var(--text-muted);">
+          <th style="padding-bottom: 0.5rem;">Item</th>
+          <th style="padding-bottom: 0.5rem; text-align: right;">Qty</th>
+          <th style="padding-bottom: 0.5rem; text-align: right;">Price</th>
+          <th style="padding-bottom: 0.5rem; text-align: right;">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.items.all %}
+        <tr style="border-bottom: 1px solid var(--border-subtle);">
+          <td style="padding: 1rem 0;">
+            <div style="font-weight: 600;">{{ item.menu_item.name }}</div>
+            {% if item.notes %}<div style="font-size: 0.8rem; color: #ef4444; font-style: italic;">{{ item.notes }}</div>{% endif %}
+          </td>
+          <td style="padding: 1rem 0; text-align: right;">{{ item.quantity }}</td>
+          <td style="padding: 1rem 0; text-align: right;">${{ item.menu_item.price }}</td>
+          <td style="padding: 1rem 0; text-align: right; font-weight: 600;">${{ item.total_price }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Bill Summary -->
+  <div class="card" style="align-self: start;">
+    <h3 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Bill Summary</h3>
+    
+    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: var(--text-secondary);">
+      <span>Subtotal</span>
+      <span>${{ bill.subtotal }}</span>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: var(--text-secondary);">
+      <span>Tax</span>
+      <span>${{ bill.tax }}</span>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; color: var(--text-secondary); border-bottom: 1px solid var(--border); padding-bottom: 1.5rem;">
+      <span>Service Charge</span>
+      <span>${{ bill.service_charge }}</span>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; font-size: 1.5rem; font-weight: 800; color: var(--text-primary);">
+      <span>Total Amount</span>
+      <span>${{ bill.total_amount }}</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

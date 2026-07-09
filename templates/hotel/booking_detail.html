@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Booking #{{ booking.id }}{% endblock %}
+{% block page_header %}Booking Detail{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Booking #{{ booking.id }}</div>
+    <div class="page-subtitle">{{ booking.room.category.name }} · Room {{ booking.room.room_number }}</div>
+  </div>
+  <a href="{% url 'room_list' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Back</a>
+</div>
+<div class="grid grid-2" style="max-width:860px;gap:1.5rem;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 Booking Summary</div>
+      <span class="badge {% if booking.status == 'CONFIRMED' %}badge-info{% elif booking.status == 'CHECKED_IN' %}badge-success{% elif booking.status == 'CHECKED_OUT' %}badge-neutral{% else %}badge-danger{% endif %}">
+        {{ booking.status }}
+      </span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="flex justify-between"><span class="text-muted text-sm">Guest</span><span class="font-bold">{{ booking.guest.username }}</span></div>
+        <div class="flex justify-between"><span class="text-muted text-sm">Room</span><span class="font-bold">{{ booking.room.room_number }}</span></div>
+        <div class="flex justify-between"><span class="text-muted text-sm">Category</span><span class="font-bold">{{ booking.room.category.name }}</span></div>
+        <div class="flex justify-between"><span class="text-muted text-sm">Check-In</span><span class="font-bold">{{ booking.check_in_date }}</span></div>
+        <div class="flex justify-between"><span class="text-muted text-sm">Check-Out</span><span class="font-bold">{{ booking.check_out_date }}</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="flex justify-between">
+        <span class="font-bold">Total Price</span>
+        <span style="font-size:1.3rem;font-weight:800;color:var(--primary-light);">₹{{ booking.total_price }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">⚡ Actions</div></div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:0.75rem;">
+      {% if booking.status == 'CONFIRMED' %}
+      <a href="{% url 'check_in' booking.id %}" class="btn btn-success">
+        <i class="fa-solid fa-right-to-bracket"></i> Check In Guest
+      </a>
+      {% endif %}
+      {% if booking.status == 'CHECKED_IN' %}
+      <a href="{% url 'check_out' booking.id %}" class="btn btn-warning">
+        <i class="fa-solid fa-right-from-bracket"></i> Check Out Guest
+      </a>
+      {% endif %}
+      {% if booking.status in 'CONFIRMED' %}
+      <a href="#" class="btn btn-danger" data-confirm="Cancel this booking?">
+        <i class="fa-solid fa-xmark"></i> Cancel Booking
+      </a>
+      {% endif %}
+      <a href="{% url 'room_list' %}" class="btn btn-secondary">
+        <i class="fa-solid fa-bed"></i> View All Rooms
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Menu - Grand Horizon{% endblock %}
+{% block page_header %}Menu{% endblock %}
+{% block content %}
+<div class="page-header" style="margin-bottom: 2rem;">
+  <div>
+    <h1 class="page-title" style="font-size: 2rem; font-weight: 800;">Culinary Experience</h1>
+    <p class="page-subtitle text-muted" style="font-size: 1.1rem;">Explore our chef's exquisite offerings and place an order.</p>
+  </div>
+  <a href="{% url 'create_order' %}" class="btn btn-primary btn-lg" style="box-shadow: 0 10px 15px -3px rgba(237,28,36,0.3);"><i class="fa-solid fa-concierge-bell"></i> Place Order (POS)</a>
+</div>
+
+{% if items %}
+{% regroup items by category as categories %}
+{% for cat in categories %}
+<div style="margin-bottom: 4rem;">
+  <h3 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; color: var(--text-primary);">
+    <span style="width: 6px; height: 32px; background: var(--primary); border-radius: 4px; display: inline-block;"></span>
+    {{ cat.grouper.name }}
+  </h3>
+  
+  <div class="grid grid-3" style="gap: 2rem;">
+    {% for item in cat.list %}
+    {% cycle 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80' 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80' 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80' 'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=800&q=80' 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800&q=80' 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80' as food_img silent %}
+    
+    <div class="card menu-card" style="padding: 0; overflow: hidden; border: none; box-shadow: var(--shadow-md); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; min-height: 350px; --bg-image: url('{{ food_img }}'); position: relative;">
+      
+      <!-- Background Image Layer -->
+      <div style="position: absolute; inset: 0; background-image: var(--bg-image); background-size: cover; background-position: center; z-index: -1;"></div>
+      
+      <!-- Overlay -->
+      <div style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.9) 100%);"></div>
+
+      <!-- Content (Foreground) -->
+      <div style="position: relative; z-index: 1; padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: flex-end;">
+        
+        <!-- Tags Top Left -->
+        <div style="position: absolute; top: 1rem; left: 1rem; display: flex; gap: 0.5rem;">
+          {% if forloop.counter|divisibleby:3 %}
+          <span class="badge" style="background: #10b981; color: white; font-weight: 700; padding: 0.3rem 0.8rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Vegan</span>
+          {% endif %}
+          {% if forloop.counter|divisibleby:2 %}
+          <span class="badge" style="background: #f59e0b; color: white; font-weight: 700; padding: 0.3rem 0.8rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Chef's Special</span>
+          {% endif %}
+        </div>
+
+        {% if not item.is_available %}
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none;">
+          <span style="background: var(--danger); color: white; padding: 0.5rem 1.5rem; font-weight: 900; font-size: 1.5rem; transform: rotate(-10deg); border-radius: 8px; letter-spacing: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">SOLD OUT</span>
+        </div>
+        {% endif %}
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.5rem;">
+          <h4 style="margin: 0; font-size: 1.4rem; font-weight: 800; color: white; line-height: 1.2;">{{ item.name }}</h4>
+          <span style="font-size: 1.4rem; font-weight: 900; color: #10b981; margin-left: 1rem; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">${{ item.price }}</span>
+        </div>
+        
+        <p style="color: rgba(255,255,255,0.85); font-size: 0.95rem; line-height: 1.4; margin-bottom: 1.2rem; flex: 1;">
+          {{ item.description|default:"A delicious culinary creation carefully prepared by our expert chefs." }}
+        </p>
+        
+        <div style="display: flex; gap: 1.5rem; color: rgba(255,255,255,0.6); font-size: 0.85rem; font-weight: 600; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 1rem;">
+          <span title="Preparation Time"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i> {% widthratio forloop.counter 1 5 %} mins</span>
+          <span title="Calories"><i class="fa-solid fa-fire" style="margin-right: 4px; color: #f59e0b;"></i> {% widthratio forloop.counter 1 120 %} kcal</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state" style="padding: 5rem 0;">
+  <div class="empty-icon" style="font-size: 4rem; color: var(--primary);">🍽️</div>
+  <div class="empty-title" style="font-size: 1.5rem; margin-top: 1rem;">Menu is empty</div>
+  <div class="empty-desc">Add menu items via the <a href="/admin/" style="color: var(--primary); text-decoration: underline;">admin panel</a>.</div>
+</div>
+{% endif %}
+
+<style>
+  .menu-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl) !important;
+  }
+</style>
+{% endblock %}

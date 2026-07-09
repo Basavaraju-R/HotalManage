@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Grand Horizon Resort — Premier SaaS Hotel & Restaurant Management Platform">
+  <title>{% block title %}PMS SaaS{% endblock %} | Grand Horizon Resort</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="main-sidebar">
+    <div class="sidebar-logo">
+      <img src="{% static 'img/logo.png' %}" alt="Grand Horizon Logo" class="sidebar-logo-img">
+      <div>
+        <div class="sidebar-logo-text">Grand Horizon</div>
+        <div class="sidebar-logo-sub">Hotel &amp; Restaurant SaaS</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <!-- MAIN -->
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'core_dashboard' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-gauge-high"></i></span> Dashboard
+      </a>
+      <a href="{% url 'landing' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-house"></i></span> Landing Page
+      </a>
+
+      <!-- HOTEL -->
+      <div class="nav-section-label">Hotel</div>
+      <a href="{% url 'room_list' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-bed"></i></span> Rooms
+      </a>
+      <a href="{% url 'housekeeping_list' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-broom"></i></span> Housekeeping
+      </a>
+
+      <!-- RESTAURANT -->
+      <div class="nav-section-label">Restaurant</div>
+      <a href="{% url 'menu_list' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-utensils"></i></span> Menu
+      </a>
+      <a href="{% url 'active_orders' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-receipt"></i></span> Orders
+      </a>
+      <a href="{% url 'create_order' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-plus-circle"></i></span> New Order
+      </a>
+      <a href="{% url 'kitchen_board' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-fire-burner"></i></span> Kitchen Board
+      </a>
+
+      <!-- INVENTORY -->
+      <div class="nav-section-label">Inventory</div>
+      <a href="{% url 'stock_list' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-boxes-stacked"></i></span> Stock
+      </a>
+      <a href="{% url 'supplier_list' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-truck"></i></span> Suppliers
+      </a>
+      <a href="{% url 'transaction_history' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></span> Transactions
+      </a>
+
+      <!-- AI & FEEDBACK -->
+      <div class="nav-section-label">AI &amp; Analytics</div>
+      <a href="{% url 'ai_dashboard' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-brain"></i></span> AI Dashboard
+      </a>
+      <a href="{% url 'feedback_list' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-star"></i></span> Guest Reviews
+      </a>
+      <a href="{% url 'submit_feedback' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-pen-to-square"></i></span> Submit Review
+      </a>
+
+      <!-- ADMIN -->
+      {% if user.is_admin or user.is_superuser %}
+      <div class="nav-section-label">Administration</div>
+      <a href="{% url 'update_settings' %}" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-gear"></i></span> Settings
+      </a>
+      <a href="/admin/" class="nav-item">
+        <span class="icon"><i class="fa-solid fa-shield-halved"></i></span> Admin Panel
+      </a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar-row">
+        <div class="user-avatar">{{ user.username|first|upper }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+          <div class="user-role">{{ user.get_role_display }}</div>
+        </div>
+        <a href="{% url 'logout' %}" class="btn btn-ghost btn-icon btn-sm" data-tooltip="Logout">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="topbar-btn" id="sidebar-toggle">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="topbar-title">{% block page_header %}{% endblock %}</div>
+      <div class="topbar-actions">
+        <span id="live-clock" style="font-size:0.8rem;color:var(--text-muted);font-weight:600;"></span>
+        <a href="{% url 'ai_dashboard' %}" class="topbar-btn notification-dot" data-tooltip="AI Insights">
+          <i class="fa-solid fa-brain"></i>
+        </a>
+        <a href="{% url 'profile' %}" class="topbar-btn" data-tooltip="My Profile">
+          <i class="fa-solid fa-user"></i>
+        </a>
+      </div>
+    </header>
+
+    <!-- FLASH MESSAGES -->
+    {% if messages %}
+    <div class="messages-container">
+      {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}">
+        <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+        <span>{{ message }}</span>
+        <button class="alert-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- PAGE CONTENT -->
+    <main class="page-content animate-fade-up">
+{% else %}
+<!-- UNAUTHENTICATED LAYOUT -->
+<div class="hero-bg" style="min-height:100vh;">
+  {% if messages %}
+  <div class="messages-container">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}">
+      <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+      <span>{{ message }}</span>
+      <button class="alert-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endif %}
+
+  {% block content %}{% endblock %}
+
+{% if user.is_authenticated %}
+    </main>
+
+  </div>
+</div>
+{% else %}
+</div>
+{% endif %}
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

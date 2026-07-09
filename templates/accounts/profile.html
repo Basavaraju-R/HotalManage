@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block page_header %}My Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">My Profile</div>
+    <div class="page-subtitle">Manage your account information</div>
+  </div>
+</div>
+<div class="grid grid-2" style="max-width:860px;gap:1.5rem;">
+  <div class="card">
+    <div class="card-header"><div class="card-title">👤 Profile Information</div></div>
+    <div class="card-body">
+      <div style="text-align:center;margin-bottom:1.5rem;">
+        <div class="avatar avatar-lg" style="margin:0 auto 0.75rem;width:72px;height:72px;font-size:1.6rem;">
+          {{ user.username|first|upper }}
+        </div>
+        <div style="font-size:1.1rem;font-weight:700;">{{ user.get_full_name|default:user.username }}</div>
+        <div><span class="badge badge-primary">{{ user.get_role_display }}</span></div>
+      </div>
+      <div class="divider"></div>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          <textarea name="bio" class="form-control" rows="3">{{ profile.bio|default:'' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <input type="text" name="address" class="form-control" value="{{ profile.address|default:'' }}" placeholder="Your address">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profile Photo</label>
+          <input type="file" name="avatar" class="form-control" accept="image/*">
+        </div>
+        <button type="submit" class="btn btn-primary w-full">
+          <i class="fa-solid fa-floppy-disk"></i> Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">ℹ️ Account Details</div></div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div>
+          <div class="form-label">Username</div>
+          <div style="font-weight:600;">{{ user.username }}</div>
+        </div>
+        <div>
+          <div class="form-label">Email</div>
+          <div style="font-weight:600;">{{ user.email|default:'Not set' }}</div>
+        </div>
+        <div>
+          <div class="form-label">Phone</div>
+          <div style="font-weight:600;">{{ user.phone|default:'Not set' }}</div>
+        </div>
+        <div>
+          <div class="form-label">Role</div>
+          <span class="badge badge-primary">{{ user.get_role_display }}</span>
+        </div>
+        <div>
+          <div class="form-label">Member Since</div>
+          <div style="font-weight:600;">{{ user.date_joined|date:"M d, Y" }}</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <a href="{% url 'logout' %}" class="btn btn-danger w-full">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

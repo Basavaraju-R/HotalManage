@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Feedback List{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Guest Feedback</h1>
+    <p class="text-muted">All submitted feedback and AI-generated sentiment analysis.</p>
+  </div>
+  <div style="display: flex; gap: 1rem;">
+    <a href="{% url 'submit_feedback' %}" class="btn btn-secondary"><i class="fa-solid fa-plus"></i> Add Feedback</a>
+    <a href="{% url 'ai_dashboard' %}" class="btn btn-primary"><i class="fa-solid fa-brain"></i> AI Dashboard</a>
+  </div>
+</div>
+
+<div class="card" style="padding: 0;">
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr style="border-bottom: 1px solid var(--border); text-align: left;">
+        <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Date</th>
+        <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Guest</th>
+        <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Rating</th>
+        <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary);">Feedback</th>
+        <th style="padding: 1.5rem; font-weight: 600; color: var(--text-secondary); text-align: right;">AI Sentiment</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for fb in feedbacks %}
+      <tr style="border-bottom: 1px solid var(--border-subtle); transition: background 0.2s;">
+        <td style="padding: 1.5rem; color: var(--text-muted); white-space: nowrap;">{{ fb.created_at|date:"M d, Y" }}</td>
+        <td style="padding: 1.5rem; font-weight: 600;">{{ fb.guest.username }}</td>
+        <td style="padding: 1.5rem; color: #f59e0b;">
+          {% for i in "12345"|make_list %}
+            {% if forloop.counter <= fb.rating %}★{% else %}☆{% endif %}
+          {% endfor %}
+        </td>
+        <td style="padding: 1.5rem; color: var(--text-secondary); font-size: 0.9rem; max-width: 300px;">
+          {{ fb.comments|truncatechars:100 }}
+        </td>
+        <td style="padding: 1.5rem; text-align: right;">
+          {% if fb.sentiment_report %}
+            <span class="badge sentiment-{{ fb.sentiment_report.sentiment|lower }}" style="padding: 0.4rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700;">
+              {{ fb.sentiment_report.sentiment }}
+            </span>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">
+              Conf: {{ fb.sentiment_report.confidence_score }}%
+            </div>
+          {% else %}
+            <span class="text-muted" style="font-size: 0.8rem; font-style: italic;">Analyzing...</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" style="padding: 3rem; text-align: center; color: var(--text-muted);">
+          <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fa-solid fa-comments"></i></div>
+          <p>No feedback received yet.</p>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<style>
+  .sentiment-positive { background: #dcfce7; color: #16a34a; }
+  .sentiment-negative { background: #fee2e2; color: #dc2626; }
+  .sentiment-neutral { background: #f3f4f6; color: #4b5563; }
+</style>
+{% endblock %}
